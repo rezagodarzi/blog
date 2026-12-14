@@ -1,0 +1,25 @@
+{%if page.has_previous%}
+<a href="?page={{page.previous_page_number}}">previous</a>
+{%endif%}
+
+{%if page.number != 1%}
+<a href="?page=1">1</a>
+{%endif%}
+
+{%if page.number > 2%}
+...
+{%endif%}
+
+<a href="?page={{page.number}}">{{page.number}}</a>
+
+{%if page.number < page.paginator.num_pages|add:'-1'%}
+...
+{%endif%}
+
+{%if page.number != page.paginator.num_pages%}
+<a href="?page={{page.paginator.num_pages}}">{{page.paginator.num_pages}}</a>
+{%endif%}
+
+{%if page.has_next%}
+<a href="?page={{page.next_page_number}}">next</a>
+{%endif%}

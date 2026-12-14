@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Post
+from .models import *
 
 
 @admin.register(Post)
@@ -11,3 +11,8 @@ class PostAdmin(admin.ModelAdmin) :
   raw_id_fields = ['author']
   prepopulated_fields = {'slug':['title']}
   list_editable = ['status']
+
+
+@admin.register(Ticket)
+class TicketAdmin(admin.ModelAdmin) :
+    list_display = ['name' , 'subject' , 'phone']

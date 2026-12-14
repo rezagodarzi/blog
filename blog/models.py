@@ -36,3 +36,14 @@ class Post(models.Model):
 
   objects = models.Manager()
   published = PublishedManager()
+
+
+class Ticket(models.Model) :
+  message = models.TextField()
+  name = models.CharField(max_length=250)
+  email = models.EmailField()
+  phone = models.CharField(max_length=11)
+  subject = models.CharField(max_length=250)
+
+  def __str__(self):
+    return self.subject
