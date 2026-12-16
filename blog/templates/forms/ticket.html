@@ -2,6 +2,7 @@
 {%block title%}ticket form{%endblock%}
 {%block content%}
 <h1>Ticket</h1>
+
 <form method="post">
     {%csrf_token%}
     {{form.as_p}}
@@ -9,4 +10,87 @@
 </form>
 
 
+<!--
+<form method="post" class="ticket-form" novalidate>
+    {% csrf_token %}
+
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+
+    {% if form.errors %}
+        <div class="alert alert-warning" role="alert">
+            <p><strong>لطفاً خطاهای زیر را اصلاح کنید:</strong></p>
+            <ul>
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+
+    <div class="form-group">
+        <label for="id_name">نام و نام خانوادگی <span class="required">*</span></label>
+        <input
+            type="text"
+            id="id_name"
+            name="name"
+            value="{{ form.name.value|default:'' }}"
+            required
+        >
+    </div>
+
+
+    <div class="form-group">
+        <label for="id_email">ایمیل</label>
+        <input
+            type="email"
+            id="id_email"
+            name="email"
+            value="{{ form.email.value|default:'' }}"
+        >
+    </div>
+
+
+    <div class="form-group">
+        <label for="id_phone">شماره تماس <span class="required">*</span></label>
+        <input
+            type="tel"
+            id="id_phone"
+            name="phone"
+            maxlength="11"
+            value="{{ form.phone.value|default:'' }}"
+            required
+        >
+    </div>
+
+
+    <div class="form-group">
+        <label for="id_subject">موضوع</label>
+        <select id="id_subject" name="subject">
+            <option value="پیشنهاد" {% if form.subject.value == "پیشنهاد" %}selected{% endif %}>پیشنهاد</option>
+            <option value="انتقاد" {% if form.subject.value == "انتقاد" %}selected{% endif %}>انتقاد</option>
+            <option value="گزارش" {% if form.subject.value == "گزارش" %}selected{% endif %}>گزارش</option>
+        </select>
+    </div>
+
+
+    <div class="form-group">
+        <label for="id_message">متن پیام</label>
+        <textarea id="id_message" name="message" rows="5">{{ form.message.value|default:'' }}</textarea>
+    </div>
+
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">ثبت تیکت</button>
+    </div>
+</form>
+-->
 {%endblock%}

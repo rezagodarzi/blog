@@ -1,4 +1,5 @@
 from django import forms
+from .models import Comment
 
 
 class TicketForm(forms.Form) :
@@ -12,3 +13,25 @@ class TicketForm(forms.Form) :
   email = forms.EmailField()
   phone = forms.CharField(max_length=11,required=True)
   subject = forms.ChoiceField(choices=SUBJECT_CHOICESS)
+
+  def clean_phone(self):
+    phone = self.cleaned_data['phone']
+    if phone :
+      if not phone.isnumeric():
+        raise forms.ValidationError('phone number is not numeric!')
+      else :
+        return phone
+
+
+class CommentForm(forms.ModelForm) :
+  def clean_name(self):
+    name = self.cleaned_data['name']
+    if name :
+      if len(name)<3 :
+        raise forms.ValidationError('name is short!')
+      else:
+        return name
+
+  class Meta:
+    model = Comment
+    fields = ['name','body']
