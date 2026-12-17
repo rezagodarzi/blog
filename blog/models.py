@@ -13,6 +13,7 @@ class Post(models.Model):
   title = models.CharField(max_length=250)
   description = models.TextField()
   author = models.ForeignKey(User,on_delete=models.CASCADE,related_name='user_posts')
+  reading_time = models.PositiveIntegerField()
   slug = models.SlugField(max_length=250)
   publish = models.DateTimeField(default=timezone.now)
   created = models.DateTimeField(auto_now_add=True)

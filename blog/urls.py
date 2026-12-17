@@ -13,4 +13,5 @@ urlpatterns = [
   #path('posts/<pk>/',views.PostDetailView.as_view(),name='post_detail'),
   path('ticket/',views.ticket,name='ticket'),
   path('posts/<post_id>/comments/',views.post_comment,name='post_comment'),
+  path('post_create/',views.post_create,name='post_create'),
 ]

@@ -5,10 +5,11 @@ from .forms import *
 from django.core.paginator import Paginator,EmptyPage,PageNotAnInteger
 from django.views.generic import ListView,DetailView
 from django.views.decorators.http import require_POST
+from django.utils.text import slugify
 
 
 def index(request) :
-  return HttpResponse('index')
+  return render(request,'blog/index.html')
 
 
 #--------------------------------------------------------------
@@ -92,3 +93,17 @@ def post_comment(request,post_id) :
     'comment':comment,
   }
   return render(request,'forms/comment.html',context)
+
+
+def post_create(request) :
+  if request.method == 'POST' :
+    form = PostForm(request.POST)
+    if form.is_valid() :
+      post = form.save(commit=False)
+      post.author = request.user
+      post.slug = slugify(post.title, allow_unicode=True)
+      post.save()
+      return redirect('blog:post_list')
+  else:
+    form = PostForm()
+  return render(request,'forms/post_create.html',{'form':form})

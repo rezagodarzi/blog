@@ -1,0 +1,39 @@
+{%extends 'parent/base.html'%}
+{%load blog_tags%}
+{%block title%}index{%endblock%}
+{%block content%}
+<h1>آمار</h1>
+<p>{%total_posts%} : تعداد کل پست ها  </p>
+
+{% more_reading_time as post %}
+{% if post %}
+    <p><a href="{{ post.get_absolute_url }}">{{ post.title }}</a> -{{ post.reading_time }}min : پست با بیشترین زمان مطالعه</p>
+{% endif %}
+
+{% less_reading_time as post %}
+{% if post %}
+    <p><a href="{{ post.get_absolute_url }}">{{ post.title }}</a> -{{ post.reading_time }}min : پست با کمترین زمان مطالعه</p>
+{% endif %}
+
+<p>{%total_comments%} : تعداد کل کامنت ها  </p>
+
+{%last_post_date as lpd%}
+<p>{{lpd|date:'Y/m/d (H:i)'}} : تاریخ آخرین پست  </p>
+
+<p>{%latest_posts 5%}</p>
+<!--ملاک محبوبیت پست فرضا تعداد کامنت در نظر گرفته شده-->
+<h2>محبوب ترین پست ها</h2>
+{%most_popular_posts as pop_posts%}
+{%for post in pop_posts%}
+<br>
+<a href="{{post.get_absolute_url}}">{{post.title}} with {{post.comments.count}} commetns</a>
+{%endfor%}
+
+<h2>فعال ترین کاربر ها</h2>
+{%user_with_most_post as uwmp%}
+<ol>
+{%for user in uwmp%}
+    <li>{{user.username}}</li>
+{%endfor%}
+</ol>
+{%endblock%}
