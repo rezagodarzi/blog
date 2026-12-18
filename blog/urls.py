@@ -14,4 +14,5 @@ urlpatterns = [
   path('ticket/',views.ticket,name='ticket'),
   path('posts/<post_id>/comments/',views.post_comment,name='post_comment'),
   path('post_create/',views.post_create,name='post_create'),
+  path('search/',views.post_search,name='post_search'),
 ]

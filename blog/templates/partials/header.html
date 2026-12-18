@@ -1,1 +1,6 @@
 <p><a href="{%url 'blog:post_create'%}">ایجاد پست</a></p>
+<br>
+<form method="get" action="{%url 'blog:post_search'%}">
+    <input type="text" name="query" required placeholder="متن را وارد کنید ...">
+    <input type="submit" value="جستجو">
+</form>

@@ -6,6 +6,8 @@ from django.core.paginator import Paginator,EmptyPage,PageNotAnInteger
 from django.views.generic import ListView,DetailView
 from django.views.decorators.http import require_POST
 from django.utils.text import slugify
+from django.db.models import Q
+from django.contrib.postgres.search import SearchQuery,SearchVector,SearchRank,TrigramSimilarity
 
 
 def index(request) :
@@ -107,3 +109,22 @@ def post_create(request) :
   else:
     form = PostForm()
   return render(request,'forms/post_create.html',{'form':form})
+
+
+def post_search(request) :
+  query = None
+  results = []
+  if 'query' in request.GET :
+    form = SearchForm(data=request.GET)
+    if form.is_valid() :
+      query = form.cleaned_data['query']
+      result1 = Post.published.annotate(
+        similarity=TrigramSimilarity('title',query)).filter(similarity__gte=0.1)
+      result2 = Post.published.annotate(
+        similarity=TrigramSimilarity('description', query)).filter(similarity__gte=0.1)
+      results = (result1|result2).order_by('-similarity')
+  context = {
+    'query' : query,
+    'results' : results,
+  }
+  return render(request,'blog/search.html',context)
