@@ -2,11 +2,21 @@ from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import User
 from django.urls import reverse
+from django_resized import ResizedImageField
+import os
+from django.template.defaultfilters import slugify
 
 
 class PublishedManager(models.Manager) :
   def get_queryset(self):
     return super().get_queryset().filter(status=Post.Status.PUBLISHED)
+
+
+def image_upload_path(instance, filename):
+    # گرفتن سال فعلی
+    year = timezone.now().year
+    # خروجی: images/2026/filename.jpg
+    return os.path.join(str(year), filename)
 
 
 class Post(models.Model):
@@ -38,6 +48,17 @@ class Post(models.Model):
   objects = models.Manager()
   published = PublishedManager()
 
+  def save(self,*args,**kwargs) :
+    if not self.slug :
+      self.slug = slugify(self.title)
+    super().save(*args,**kwargs)
+
+  def delete(self,*args,**kwargs):
+    for img in self.images.all() :
+      storage,path = img.image_file.storage,img.image_file.path
+      storage.delete(path)
+    super().delete(*args,**kwargs)
+
 
 class Ticket(models.Model) :
   message = models.TextField()
@@ -64,3 +85,31 @@ class Comment(models.Model) :
 
   def __str__(self):
     return f"{self.name} : {self.post}"
+
+
+class Image(models.Model) :
+  post = models.ForeignKey(Post,on_delete=models.CASCADE,related_name='images')
+  title = models.CharField(max_length=250,null=True,blank=True)
+  description = models.TextField(null=True,blank=True)
+  created  = models.DateTimeField(auto_now_add=True)
+  #image_file = models.ImageField(upload_to='post_images/')
+  #image_file = ResizedImageField(upload_to='post_images/',size=[500,500],quality=75,
+   #                              crop=['middle','center'])
+  image_file = ResizedImageField(
+    upload_to=image_upload_path,
+    size=[500, 500],
+    quality=75,
+    crop=['middle', 'center']
+  )
+
+  class Meta :
+    ordering = ['created']
+    indexes = [models.Index(fields=['created'])]
+
+  def __str__(self):
+    return self.title if self.title else 'None'
+
+  def delete(self,*args,**kwargs):
+    storage,path = self.image_file.storage,self.image_file.path
+    storage.delete(path)
+    super().delete(*args,**kwargs)

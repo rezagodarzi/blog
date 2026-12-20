@@ -45,3 +45,10 @@ class PostForm(forms.ModelForm) :
 
 class SearchForm(forms.Form) :
   query = forms.CharField()
+
+class CreatePostForm(forms.ModelForm) :
+  image1 = forms.ImageField()
+  image2 = forms.ImageField()
+  class Meta :
+    model = Post
+    fields = ['title','description','reading_time']
