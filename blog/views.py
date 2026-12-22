@@ -7,6 +7,8 @@ from django.views.generic import ListView,DetailView
 from django.views.decorators.http import require_POST
 from django.utils.text import slugify
 from django.db.models import Q
+from django.contrib.auth import authenticate,login,logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.postgres.search import SearchQuery,SearchVector,SearchRank,TrigramSimilarity
 
 
@@ -97,6 +99,7 @@ def post_comment(request,post_id) :
   return render(request,'forms/comment.html',context)
 
 
+@login_required
 def post_create(request) :
   if request.method == 'POST' :
     form = PostForm(request.POST)
@@ -149,12 +152,14 @@ def image_search(request) :
   return render(request,'blog/image_search.html',context)
 
 
+@login_required
 def profile(request) :
   user = request.user
   posts = Post.published.filter(author=user)
   return render(request,'blog/profile.html',{'posts':posts})
 
 
+@login_required
 def create_post(request) :
   if request.method == 'POST' :
     form = CreatePostForm(request.POST,request.FILES)
@@ -172,6 +177,7 @@ def create_post(request) :
   return render(request,'forms/create_post.html',{'form':form})
 
 
+@login_required
 def delete_post(request,post_id) :
   post = get_object_or_404(Post,id=post_id)
   if request.method == 'POST' :
@@ -180,6 +186,7 @@ def delete_post(request,post_id) :
   return render(request,'forms/post_delete.html',{'post':post})
 
 
+@login_required
 def edit_post(request,post_id) :
   post = get_object_or_404(Post,id=post_id)
   if request.method == 'POST' :
@@ -196,7 +203,45 @@ def edit_post(request,post_id) :
   return render(request,'forms/create_post.html',{'post':post,'form':form})
 
 
+@login_required
 def delete_image(request,image_id) :
   image = get_object_or_404(Image,id=image_id)
   image.delete()
   return redirect('blog:profile')
+
+
+#def user_login(request) :
+#  if request.method == 'POST' :
+#    form = LoginForm(request.POST)
+#    if form.is_valid() :
+#      cd = form.cleaned_data
+#      user = authenticate(request,username=cd['username'],password=cd['password'])
+#      if user is not None :
+#        if user.is_active :
+#          login(request,user)
+#          return redirect('blog:profile')
+#        else :
+#          return HttpResponse('your account is disable')
+#      else :
+#        return HttpResponse('your not logged in')
+#  else:
+#    form = LoginForm()
+#  return render(request,'forms/login.html',{'form':form})
+
+
+def log_out(request) :
+  logout(request)
+  return redirect('blog:index')
+
+
+def register(request) :
+  if request.method == 'POST' :
+    form = UserRegisterForm(request.POST)
+    if form.is_valid() :
+      user = form.save(commit=False)
+      user.set_password(form.cleaned_data['password'])
+      user.save()
+      return render(request,'registration/register_done.html',{'user':user})
+  else :
+    form = UserRegisterForm()
+  return render(request,'registration/register.html',{'form':form})

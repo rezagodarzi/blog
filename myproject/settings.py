@@ -1,7 +1,7 @@
 import os.path
 from pathlib import Path
 
-from django.conf.global_settings import MEDIA_URL, MEDIA_ROOT
+from django.conf.global_settings import MEDIA_URL, MEDIA_ROOT, LOGIN_REDIRECT_URL
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,13 +22,14 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'blog.apps.BlogConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'blog.apps.BlogConfig',
+
     'django.contrib.postgres',
 ]
 
@@ -131,3 +132,11 @@ MEDIA_ROOT = os.path.join(BASE_DIR,'image')
 
 
 DJANGO_RESIZED_DEFAULT_NORMALIZE_ROTATION=False
+
+
+LOGIN_REDIRECT_URL = '/profile/'
+LOGIN_URL = '/login/'
+LOGOUT_URL = '/logout/'
+
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
