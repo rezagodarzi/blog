@@ -27,3 +27,8 @@ db.sqlite3
 # OS
 .DS_Store
 Thumbs.db
+
+
+# Media uploads
+/image/
+blog_data.json
