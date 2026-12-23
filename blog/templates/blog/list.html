@@ -2,10 +2,28 @@
 {%block title%}post list{%endblock%}
 {%block content%}
 <h1>post list</h1>
+{%if category%}
+<h1><a href="{%url 'blog:post_list'%}">لیست پست های {{category}}</a></h1>
+{%else%}
+<h1><a href="{%url 'blog:post_list'%}">لیست پست ها</a></h1>
+{%endif%}
 {%for post in posts%}
 <h2><a href="{{post.get_absolute_url}}">{{post.title}}</a></h2>
 <p>{{post.description|truncatewords:4}}</p>
 <img src="{{post.images.first.image_file.url}}" alt="{{post.images.first.title}}">
 {%endfor%}
-{%include 'partials/pagination.html' with page=page_obj%}
+<br>
+<a href="{%url 'blog:post_list'%}">لیست همه پست ها</a>
+<br>
+<a href="{%url 'blog:post_list_category' 'تکنولوژی'%}">تکنولوژی</a>
+<br>
+<a href="{%url 'blog:post_list_category' 'زبان برنامه نویسی'%}">زبان برنامه نویسی</a>
+<br>
+<a href="{%url 'blog:post_list_category' 'هوش مصنوعی'%}">هوش مصنوعی</a>
+<br>
+<a href="{%url 'blog:post_list_category' 'بلاکچین'%}">بلاکچین</a>
+<br>
+<a href="{%url 'blog:post_list_category' 'سایر'%}">سایر</a>
+<br>
+{%include 'partials/pagination.html' with page=posts%}
 {%endblock%}

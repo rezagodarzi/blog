@@ -34,6 +34,14 @@ class Post(models.Model):
     REJECTED = 'RJ' , 'Rejected'
 
   status = models.CharField(max_length=2,choices=Status.choices,default=Status.DRAFT)
+  CATEGORY_CHOICES = (
+  ('تکنولوژی','تکنولوژی'),
+  ('زبان برنامه نویسی','زبان برنامه نویسی'),
+  ('هوش مصنوعی','هوش مصنوعی'),
+  ('بلاکچین','بلاکچین'),
+  ('سایر','سایر'),
+  )
+  category = models.CharField(max_length=20,choices=CATEGORY_CHOICES,default='سایر')
 
   def get_absolute_url(self):
     return reverse('blog:post_detail',args=[self.id])
@@ -113,3 +121,15 @@ class Image(models.Model) :
     storage,path = self.image_file.storage,self.image_file.path
     storage.delete(path)
     super().delete(*args,**kwargs)
+
+
+class Account(models.Model) :
+  user = models.OneToOneField(User,related_name='account',on_delete=models.CASCADE)
+  date_of_birth = models.DateField(blank=True,null=True)
+  bio = models.TextField(blank=True,null=True)
+  photo = ResizedImageField(upload_to='account_images/',size=[500,500],quality=60
+                            ,crop=['middle','center'],blank=True,null=True)
+  job = models.CharField(max_length=250,blank=True,null=True)
+
+  def __str__(self):
+    return self.user.username

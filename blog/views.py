@@ -17,28 +17,32 @@ def index(request) :
 
 
 #--------------------------------------------------------------
-#def post_list(request) :
-#  posts = Post.published.all()
-#  paginator = Paginator(posts,1)
-#  page_number = request.GET.get('page',1)
-#  try:
-#    posts = paginator.page(page_number)
-#  except EmptyPage:
-#    posts = paginator.page(paginator.num_pages)
-#  except PageNotAnInteger :
-#    posts = paginator.page(1)
-#  context = {
-#    'posts':posts,
-#  }
-#  return render(request,'blog/list.html',context)
+def post_list(request,category=None) :
+  if category is not None :
+    posts = Post.published.filter(category=category)
+  else :
+    posts = Post.published.all()
+  paginator = Paginator(posts,2)
+  page_number = request.GET.get('page',1)
+  try:
+    posts = paginator.page(page_number)
+  except EmptyPage:
+    posts = paginator.page(paginator.num_pages)
+  except PageNotAnInteger :
+    posts = paginator.page(1)
+  context = {
+    'posts':posts,
+    'category':category
+  }
+  return render(request,'blog/list.html',context)
 
 
-class PostListView(ListView) :
-  paginate_by = 2
-  template_name = 'blog/list.html'
+#class PostListView(ListView) :
+#  paginate_by = 2
+#  template_name = 'blog/list.html'
 #  model = Post
-  queryset = Post.published.all()
-  context_object_name = 'posts'
+#  queryset = Post.published.all()
+#  context_object_name = 'posts'
 #------------------------------------------------------------------------
 
 
@@ -155,7 +159,19 @@ def image_search(request) :
 @login_required
 def profile(request) :
   user = request.user
+
   posts = Post.published.filter(author=user)
+  if posts.count() > 10 :
+    paginator = Paginator(posts,2)
+    page_number = request.GET.get('page',1)
+    try:
+      posts = paginator.page(page_number)
+    except EmptyPage:
+      posts = paginator.page(paginator.num_pages)
+    except PageNotAnInteger :
+      posts = paginator.page(1)
+
+
   return render(request,'blog/profile.html',{'posts':posts})
 
 
@@ -241,7 +257,32 @@ def register(request) :
       user = form.save(commit=False)
       user.set_password(form.cleaned_data['password'])
       user.save()
+      Account.objects.create(user=user)
       return render(request,'registration/register_done.html',{'user':user})
   else :
     form = UserRegisterForm()
   return render(request,'registration/register.html',{'form':form})
+
+
+@login_required
+def edit_account(request) :
+    if request.method=='POST' :
+        user_form = UserEditForm(request.POST,instance=request.user)
+        account_form = AccountEditForm(request.POST,instance=request.user.account,files=request.FILES)
+        if account_form.is_valid() and user_form.is_valid() :
+            account_form.save()
+            user_form.save()
+            return redirect('blog:profile')
+    else :
+        user_form = UserEditForm(instance=request.user)
+        account_form = AccountEditForm(instance=request.user.account)
+    context = {
+        'account_form' : account_form,
+        'user_form' : user_form
+    }
+    return render(request,'registration/edit_account.html',context)
+
+@login_required
+def user_detail(request) :
+  user = request.user
+  return render(request,'blog/user_detail.html',{'user':user})

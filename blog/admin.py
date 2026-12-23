@@ -14,13 +14,13 @@ class CommentInline(admin.TabularInline) :
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin) :
-  list_display = ['title','author','publish','status']
+  list_display = ['title','author','publish','status','category']
   ordering = ['title','publish']
   list_filter = ['status','author','publish']
   search_fields = ['title','description']
   raw_id_fields = ['author']
   prepopulated_fields = {'slug':['title']}
-  list_editable = ['status']
+  list_editable = ['status','category']
   inlines = [ImageInline,CommentInline]
 
 
@@ -40,3 +40,8 @@ class CommentAdmin(admin.ModelAdmin) :
 @admin.register(Image)
 class ImageAdmin(admin.ModelAdmin) :
   list_display = ['post','title','description']
+
+
+@admin.register(Account)
+class AccountAdmin(admin.ModelAdmin) :
+  list_display = ['user','date_of_birth','bio','job','photo']

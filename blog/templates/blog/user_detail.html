@@ -1,0 +1,12 @@
+{%extends 'parent/base.html'%}
+{%block title%}user detail{%endblock%}
+{%block content%}
+<h1>مشخصات کاربر</h1>
+<p>username : {{user.username}}</p>
+<p>full name : {{user.first_name}} {{user.last_name}}</p>
+<p>email : {{user.email}}</p>
+<p><img src="{{user.account.photo.url}}"></p>
+<p>bio : {{user.account.bio}}</p>
+<p>job : {{user.account.job}}</p>
+<p>date of birth : {{user.account.date_of_birth}}</p>
+{%endblock%}

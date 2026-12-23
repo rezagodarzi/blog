@@ -10,9 +10,10 @@ app_name = 'blog'
 
 urlpatterns = [
   path('',views.index,name='index'),
-  #path('posts/',views.post_list,name='post_list'),
-  path('posts/',views.PostListView.as_view(),name='post_list'),
-  path('posts/<int:pk>/',views.post_detail,name='post_detail'),
+  path('posts/',views.post_list,name='post_list'),
+  path('posts/<str:category>/',views.post_list,name='post_list_category'),
+  #path('posts/',views.PostListView.as_view(),name='post_list'),
+  path('posts/detail/<int:pk>/',views.post_detail,name='post_detail'),
   #path('posts/<pk>/',views.PostDetailView.as_view(),name='post_detail'),
   path('ticket/',views.ticket,name='ticket'),
   path('posts/<post_id>/comments/',views.post_comment,name='post_comment'),
@@ -33,6 +34,8 @@ urlpatterns = [
   path('password_reset/<uidb64>/<token>/',auth_views.PasswordResetConfirmView.as_view(success_url='/password_reset/complete/'),name='password_reset_confirm'),
   path('password_reset/complete/',auth_views.PasswordResetCompleteView.as_view(),name='password_reset_complete'),
   path('register/',views.register,name='register'),
+  path('account/edit/',views.edit_account,name='edit_account'),
+  path('posts/user/detail/',views.user_detail,name='user_detail'),
 
 
 
